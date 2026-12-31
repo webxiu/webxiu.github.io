@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Call Me</title>
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=20261231d" />
   <script>
     var _hmt = _hmt || [];
     (function () {
@@ -19,20 +19,17 @@
   <div class="page">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark" id="brand-mark">C</span>
+        <img class="brand-mark" id="brand-mark" src="./images/logo.svg" alt="Call Me" />
         <div class="brand-text">
           <strong id="brand-name"></strong>
-          <span id="brand-slogan"></span>
         </div>
       </div>
       <button type="button" class="btn btn-primary btn-sm" id="show-code"></button>
     </header>
 
     <main class="card contact-card" id="notice">
-      <span class="badge" id="contact-badge"></span>
       <h1 class="title" id="contact-title"></h1>
       <div class="content" id="contact-content"></div>
-      <p class="author" id="contact-time"></p>
       <div id="contact"></div>
     </main>
 
@@ -40,7 +37,10 @@
 
     <section class="card wechat-card" id="wechat-card">
       <h2 id="wechat-title"></h2>
-      <img id="wechat-img" alt="" />
+      <div class="wechat-grid">
+        <img id="wechat-img" alt="" />
+        <img id="wechannel-img" alt="" hidden />
+      </div>
     </section>
 
     <footer class="footer" id="footer"></footer>
@@ -66,7 +66,10 @@
             </div>
           </div>
           <p class="code-tip" id="code-tip" hidden></p>
-          <button type="button" class="btn btn-primary" id="download" hidden></button>
+          <div class="qr-actions">
+            <button type="button" class="btn btn-primary" id="download" hidden></button>
+            <button type="button" class="btn btn-ghost" id="preview-qr" hidden></button>
+          </div>
         </div>
       </div>
     </div>
@@ -76,7 +79,7 @@
 
   <script src="./js/qrcode.js"></script>
   <script src="./js/lz-string.min.js"></script>
-  <script src="./js/config.js"></script>
-  <script src="./js/callme.js"></script>
+  <script src="./js/config.js?v=20261231d"></script>
+  <script src="./js/callme.js?v=20261231d"></script>
 </body>
 </html>

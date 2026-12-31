@@ -4,12 +4,28 @@
   const config = window.CALLME_CONFIG;
   const $ = (selector) => document.querySelector(selector);
 
+  const today = () => {
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, "0");
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  };
+
   function readData() {
     const raw = location.hash.replace(/^#/, "");
     if (raw) {
       try {
         const text = LZString.decompressFromEncodedURIComponent(raw);
-        if (text) return JSON.parse(text);
+        if (text) {
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed)) {
+            const data = {};
+            config.fields.forEach((field, index) => {
+              data[field.key] = parsed[index] || "";
+            });
+            return data;
+          }
+          return parsed;
+        }
       } catch (error) {
         /* 解析失败时继续尝试 query 参数 */
       }
@@ -23,9 +39,7 @@
 
   function render() {
     document.title = config.brand;
-    document.querySelector("#brand-mark").textContent = config.brand.slice(0, 1).toUpperCase();
     document.querySelector("#brand-name").textContent = config.brand;
-    document.querySelector("#brand-slogan").textContent = config.slogan;
     document.querySelector("#create-own").textContent = config.labels.createOwn;
 
     const data = readData();
@@ -46,7 +60,7 @@
     $("#contact-phone").textContent = phoneLine;
     $("#contact-phone").hidden = !phoneLine;
 
-    const timeLine = [data.time, data.author].filter(Boolean).join(" ");
+    const timeLine = [today(), data.author].filter(Boolean).join(" ");
     $("#contact-time").textContent = timeLine;
     $("#contact-time").hidden = !timeLine;
 

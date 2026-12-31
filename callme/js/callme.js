@@ -7,6 +7,7 @@
   const STORAGE_KEY = "callme_form";
   const isWeChat = /micromessenger/i.test(navigator.userAgent);
   let codeDataUrl = "";
+  let codeUrlText = "";
   let toastTimer = 0;
 
   /** 参数为 hidden/none 时隐藏对应区块，其余一律显示 */
@@ -15,26 +16,8 @@
     return value !== "hidden" && value !== "none";
   };
 
-  const today = () => {
-    const now = new Date();
-    const pad = (value) => String(value).padStart(2, "0");
-    return `${now.getFullYear()}年${pad(now.getMonth() + 1)}月${pad(now.getDate())}日`;
-  };
-
-  const todayValue = () => {
-    const now = new Date();
-    const pad = (value) => String(value).padStart(2, "0");
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  };
-
   const escapeHtml = (value) =>
     String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
-
-  /** 把 date 控件的 2026-12-31 显示成 2026年12月31日；旧二维码里的中文时间原样保留 */
-  const formatDateText = (value) => {
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
-    return match ? `${match[1]}年${match[2]}月${match[3]}日` : value || "";
-  };
 
   function toast(message) {
     const el = $("#toast");
@@ -56,20 +39,16 @@
 
   function renderView() {
     document.title = config.brand;
-    $("#brand-mark").textContent = config.brand.slice(0, 1).toUpperCase();
     $("#brand-name").textContent = config.brand;
-    $("#brand-slogan").textContent = config.slogan;
-    $("#contact-badge").textContent = config.badge;
     $("#contact-title").textContent = params.get("title") || config.defaultTitle;
     $("#contact-content").textContent = params.get("content") || config.defaultContent;
-    const timeText = formatDateText(params.get("time")) || config.defaultTime || today();
-    $("#contact-time").textContent = [timeText, params.get("author")].filter(Boolean).join(" ");
     $("#show-code").textContent = config.labels.generate;
     $("#modal-title").textContent = config.labels.modalTitle;
     $("#modal-sub").textContent = config.labels.modalSub;
     $("#qr-empty-text").textContent = config.labels.qrEmpty;
     $("#code-tip").textContent = config.labels.qrTip;
     $("#download").textContent = config.labels.download;
+    $("#preview-qr").textContent = config.labels.preview;
     $("#footer").textContent = config.footer;
 
     const contact = $("#contact");
@@ -97,10 +76,16 @@
       .join("")}</ul>`;
 
     const wechat = config.wechat || {};
-    const wechatImg = $("#wechat-img");
     if (wechat.image) {
+      const wechatImg = $("#wechat-img");
       wechatImg.src = wechat.image;
       wechatImg.alt = wechat.alt || wechat.title || "";
+      const secondImg = $("#wechannel-img");
+      if (wechat.secondImage) {
+        secondImg.src = wechat.secondImage;
+        secondImg.alt = wechat.secondAlt || "";
+        secondImg.hidden = false;
+      }
       $("#wechat-title").textContent = wechat.title || "";
     }
 
@@ -113,14 +98,6 @@
 
   // ==================== 表单 ====================
 
-  const toDateValue = (value) => {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return value;
-    const match = /^(\d{4})年(\d{1,2})月(\d{1,2})日/.exec(value || "");
-    if (!match) return "";
-    const pad = (part) => String(part).padStart(2, "0");
-    return `${match[1]}-${pad(match[2])}-${pad(match[3])}`;
-  };
-
   function renderControl(field, value) {
     const attrs = [
       `id="${field.key}"`,
@@ -131,15 +108,6 @@
       .filter(Boolean)
       .join(" ");
 
-    if (field.type === "date") {
-      const dateValue = toDateValue(value);
-      const placeholder = escapeHtml(field.placeholder || "请选择日期");
-      return `<div class="date-control">
-        <span class="date-display" data-date-display="${field.key}" data-placeholder="${placeholder}">${escapeHtml(dateValue || placeholder)}</span>
-        <svg class="date-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <input type="date" id="${field.key}" name="${field.key}" value="${escapeHtml(dateValue)}" />
-      </div>`;
-    }
     if (field.type === "textarea") {
       return `<textarea ${attrs} rows="${field.rows || 3}">${escapeHtml(value || "")}</textarea>`;
     }
@@ -177,24 +145,12 @@
     form.querySelectorAll("input, textarea, select").forEach((control) => {
       control.addEventListener("input", () => setFieldError(control.id, ""));
     });
-    form.querySelectorAll('input[type="date"]').forEach((control) => {
-      const sync = () => {
-        const display = form.querySelector(`[data-date-display="${control.id}"]`);
-        if (display) display.textContent = control.value || display.dataset.placeholder || "";
-      };
-      control.addEventListener("input", sync);
-      control.addEventListener("change", sync);
-    });
   }
 
   function setFieldError(key, message) {
     const control = document.getElementById(key);
     const error = document.querySelector(`[data-error="${key}"]`);
-    if (control) {
-      control.classList.toggle("is-invalid", !!message);
-      const dateControl = control.closest(".date-control");
-      if (dateControl) dateControl.classList.toggle("is-invalid", !!message);
-    }
+    if (control) control.classList.toggle("is-invalid", !!message);
     if (error) error.textContent = message || "";
   }
 
@@ -235,21 +191,24 @@
   // ==================== 二维码 ====================
 
   function buildQrText(values) {
-    const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(values));
+    const payload = config.fields.map((field) => values[field.key] || "");
+    const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(payload));
     const previewUrl = new URL("./preview.html", location.href).href;
     return `${previewUrl}#${compressed}`;
   }
 
   function generateQr(values) {
+    const text = buildQrText(values);
+    codeUrlText = text;
     const holder = document.createElement("div");
     try {
       new QRCode(holder, {
-        text: buildQrText(values),
+        text,
         width: 400,
         height: 400,
         colorDark: "#111827",
         colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.H
+        correctLevel: QRCode.CorrectLevel.M
       });
     } catch (error) {
       toast("内容过长，请精简后再试");
@@ -283,17 +242,20 @@
     $("#qr-empty").hidden = true;
     $("#code-tip").hidden = !isWeChat;
     $("#download").hidden = isWeChat;
+    $("#preview-qr").hidden = false;
     return true;
   }
 
   function clearPreview() {
     codeDataUrl = "";
+    codeUrlText = "";
     const img = $("#code-img");
     img.hidden = true;
     img.removeAttribute("src");
     $("#qr-empty").hidden = false;
     $("#code-tip").hidden = true;
     $("#download").hidden = true;
+    $("#preview-qr").hidden = true;
   }
 
   // ==================== 事件 ====================
@@ -319,7 +281,7 @@
       config.fields.forEach((field) => {
         const control = document.getElementById(field.key);
         if (!control) return;
-        const value = example[field.key] ?? (field.type === "date" ? todayValue() : "");
+        const value = example[field.key] ?? "";
         control.value = value;
         control.dispatchEvent(new Event("input", { bubbles: true }));
         setFieldError(field.key, "");
@@ -351,6 +313,10 @@
     document.body.appendChild(link);
     link.click();
     link.remove();
+  });
+
+  $("#preview-qr").addEventListener("click", () => {
+    if (codeUrlText) location.href = codeUrlText;
   });
 
   renderView();
