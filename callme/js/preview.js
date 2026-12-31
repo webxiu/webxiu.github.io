@@ -42,9 +42,20 @@
     $("#contact-title").textContent = data.title || config.defaultTitle;
     $("#contact-content").textContent = data.content || config.defaultContent;
 
+    const phoneLine = data.tel ? `手机号：${data.tel}` : "";
+    $("#contact-phone").textContent = phoneLine;
+    $("#contact-phone").hidden = !phoneLine;
+
     const timeLine = [data.time, data.author].filter(Boolean).join(" ");
     $("#contact-time").textContent = timeLine;
     $("#contact-time").hidden = !timeLine;
+
+    const callButton = $("#preview-call");
+    if (data.tel) {
+      callButton.href = `tel:${data.tel}`;
+      callButton.textContent = config.labels.call;
+      callButton.hidden = false;
+    }
   }
 
   render();

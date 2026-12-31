@@ -181,11 +181,31 @@ select {
   backdrop-filter: blur(10px);
 }
 
-.preview-cta {
+.preview-actions .preview-cta {
   flex: none;
-  width: min(100%, 280px);
-  margin-top: 20px;
+  width: auto;
+  min-width: 160px;
+  height: 38px;
+  padding: 0 16px;
+  margin: 0;
+  font-size: 13px;
+  border-radius: 11px;
   text-decoration: none;
+}
+
+.preview-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.preview-actions .preview-call {
+  width: min(100%, 320px);
+  margin: 0;
+  font-size: 16px;
 }
 
 .preview-card .badge {
@@ -212,10 +232,17 @@ select {
 }
 
 .preview-meta {
-  margin: 18px 0 0;
+  margin: 12px 0 0;
   color: var(--muted);
   font-size: 14px;
   text-align: right;
+}
+
+.preview-phone {
+  margin: 12px 0 0;
+  color: #42516a;
+  font-size: 14px;
+  text-align: left;
 }
 
 .call-btn {
