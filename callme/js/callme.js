@@ -49,6 +49,7 @@
     $("#code-tip").textContent = config.labels.qrTip;
     $("#download").textContent = config.labels.download;
     $("#preview-qr").textContent = config.labels.preview;
+    $("#copy-qr").textContent = config.labels.copy;
     $("#footer").textContent = config.footer;
 
     const contact = $("#contact");
@@ -243,6 +244,7 @@
     $("#code-tip").hidden = !isWeChat;
     $("#download").hidden = isWeChat;
     $("#preview-qr").hidden = false;
+    $("#copy-qr").hidden = false;
     return true;
   }
 
@@ -256,6 +258,7 @@
     $("#code-tip").hidden = true;
     $("#download").hidden = true;
     $("#preview-qr").hidden = true;
+    $("#copy-qr").hidden = true;
   }
 
   // ==================== 事件 ====================
@@ -317,6 +320,28 @@
 
   $("#preview-qr").addEventListener("click", () => {
     if (codeUrlText) location.href = codeUrlText;
+  });
+
+  $("#copy-qr").addEventListener("click", async () => {
+    if (!codeUrlText) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(codeUrlText);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = codeUrlText;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand("copy");
+        textarea.remove();
+        if (!copied) throw new Error("copy failed");
+      }
+      alert("地址复制成功，您可以粘贴至草料二维码中重新生成和美化");
+    } catch (error) {
+      alert("复制失败，请手动复制");
+    }
   });
 
   renderView();

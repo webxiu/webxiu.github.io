@@ -60,7 +60,7 @@
     $("#contact-phone").textContent = phoneLine;
     $("#contact-phone").hidden = !phoneLine;
 
-    const timeLine = [today(), data.author].filter(Boolean).join(" ");
+    const timeLine = [data.author, today()].filter(Boolean).join("\n");
     $("#contact-time").textContent = timeLine;
     $("#contact-time").hidden = !timeLine;
 

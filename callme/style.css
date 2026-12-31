@@ -26,7 +26,9 @@ body {
 
 body {
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   background:
@@ -46,7 +48,7 @@ select {
 .page {
   width: min(100%, 720px);
   margin: 0 auto;
-  padding: 20px 16px 36px;
+  padding: 20px 16px 8px;
 }
 
 .topbar {
@@ -107,7 +109,11 @@ select {
   width: 180px;
   height: 180px;
   content: "";
-  background: radial-gradient(circle, rgba(79, 140, 255, 0.16), transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(79, 140, 255, 0.16),
+    transparent 70%
+  );
   border-radius: 50%;
   pointer-events: none;
 }
@@ -154,7 +160,7 @@ select {
   padding: 0;
   overflow: hidden;
   color: var(--primary-dark);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.2px;
   white-space: nowrap;
@@ -208,7 +214,9 @@ select {
   padding: 0;
   color: var(--muted);
   font-size: 14px;
+  line-height: 1.6;
   text-align: right;
+  white-space: pre-line;
   border-top: 0;
 }
 
@@ -268,7 +276,9 @@ select {
   background: linear-gradient(135deg, #3b82f6, #2563eb);
   border-radius: 14px;
   box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 
 .call-btn:hover {
@@ -285,7 +295,7 @@ select {
 .dial-row input {
   flex: 1;
   min-width: 0;
-  height: 40px;
+  height: 36px;
   padding: 0 14px;
   color: var(--text);
   font-size: 15px;
@@ -293,7 +303,10 @@ select {
   background: #f8fbff;
   border: 1px solid var(--line);
   border-radius: 14px;
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
 }
 
 .dial-row input:focus {
@@ -304,7 +317,7 @@ select {
 
 .dial-row button {
   flex: none;
-  height: 40px;
+  height: 36px;
   padding: 0 22px;
   border-radius: 14px;
 }
@@ -444,7 +457,9 @@ select {
   background: #f1f5fb;
   border: none;
   border-radius: 50%;
-  transition: background-color 0.15s, color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 
 .close-btn:hover {
@@ -488,7 +503,10 @@ select {
   background: #f8fbff;
   border: 1px solid var(--line);
   border-radius: 10px;
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
 }
 
 .field textarea {
@@ -576,20 +594,21 @@ select {
 }
 
 .btn-ghost {
-  color: #475569;
-  background: #f4f7fc;
-  border-color: var(--line);
+  color: #334155;
+  background: #f7faff;
+  border-color: #a8c3e3;
 }
 
 .btn-ghost:hover {
-  background: #eef3fb;
+  background: #eaf3ff;
+  border-color: #7ea9df;
 }
 
 .btn-sm {
-  height: 38px;
-  padding: 0 14px;
+  height: 28px;
+  padding: 0 10px;
   font-size: 13px;
-  border-radius: 11px;
+  border-radius: 5px;
 }
 
 .qrcode-box {
@@ -661,24 +680,25 @@ select {
 .qr-actions {
   display: flex;
   gap: 8px;
-  justify-content: flex-end;
+  align-items: center;
   width: 100%;
   max-width: 280px;
 }
 
 .qr-actions #download {
-  flex: 1;
+  flex: 2;
   width: auto;
   max-width: none;
   min-width: 0;
-  padding: 0 12px;
+  padding: 0 8px;
 }
 
-.qr-actions #preview-qr {
-  flex: 0 0 25%;
-  width: 25%;
+.qr-actions #preview-qr,
+.qr-actions #copy-qr {
+  flex: 1;
+  width: auto;
   min-width: 0;
-  padding: 0 6px;
+  padding: 0 4px;
   font-size: 12px;
 }
 
@@ -699,7 +719,9 @@ select {
   border-radius: 999px;
   opacity: 0;
   transform: translate(-50%, 12px);
-  transition: opacity 0.2s, transform 0.2s;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
 }
 
 .toast.is-show {
